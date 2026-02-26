@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERDEMİR MÜHENDİSLİK: SAHA DENETİM SİMÜLASYONU</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Roboto+Condensed:wght@700&display=swap');
+        
+        body { font-family: 'Rajdhani', sans-serif; background-color: #0f172a; color: #e2e8f0; overflow-x: hidden; }
+        .brand-font { font-family: 'Roboto Condensed', sans-serif; }
+        
+        /* Endüstriyel Arka Plan */
+        .bg-factory {
+            background-color: #111827;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(220, 38, 38, 0.05) 0%, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        /* OYAK Kırmızı Vurgular */
+        .oyak-red { color: #ef4444; }
+        .oyak-border { border-color: #ef4444; }
+        .oyak-bg { background-color: #ef4444; }
+
+        /* Buton Efektleri */
+        .btn-option { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); border-left: 6px solid #334155; }
+        .btn-option:hover { background-color: #1e293b; border-left-color: #ef4444; transform: translateX(8px); }
+        
+        /* Cam Panel Efekti */
+        .glass { background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
+
+        /* Animasyonlar */
+        @keyframes pulse-audit { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+        .audit-btn { animation: pulse-audit 2s infinite; }
+    </style>
+</head>
+<body class="min-h-screen bg-factory flex flex-col items-center justify-center p-4">
+
+    <div id="start-screen" class="max-w-5xl w-full glass p-10 rounded-2xl relative border-t-8 border-red-600">
+        <div class="absolute top-5 right-5 text-slate-500 font-mono text-xs tracking-widest">SIS-v4.0 | ERD-SAFETY</div>
+        
+        <div class="flex items-center gap-6 mb-10 border-b border-slate-700 pb-8">
+            <div class="bg-white p-4 rounded-lg">
+                <i class="fas fa-helmet-safety text-5xl text-red-600"></i>
+            </div>
+            <div>
+                <h3 class="text-slate-400 tracking-[0.4em] uppercase text-sm font-bold">OYAK MADEN METALÜRJİ</h3>
+                <h1 class="text-5xl md:text-6xl font-black text-white brand-font tracking-tight">ERDEMİR MÜHENDİSLİK</h1>
+                <h2 class="text-2xl text-red-500 font-bold tracking-widest mt-1">İSG BAŞ DENETÇİ SİMÜLASYONU</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="bg-slate-800/50 p-6 rounded border-l-4 border-red-500">
+                <i class="fas fa-triangle-exclamation text-3xl text-red-500 mb-3"></i>
+                <h4 class="font-bold text-white mb-2">KRİTİK DURUM</h4>
+                <p class="text-sm text-slate-300">Yeni tesis yatırımları ve ağır bakım duruşları tamamlanmak üzere. Sahada Müteahhit ve İşletme ekipleri iç içe çalışıyor.</p>
+            </div>
+            <div class="bg-slate-800/50 p-6 rounded border-l-4 border-yellow-500">
+                <i class="fas fa-clipboard-list text-3xl text-yellow-500 mb-3"></i>
+                <h4 class="font-bold text-white mb-2">GÖREVİN</h4>
+                <p class="text-sm text-slate-300">50 farklı kritik noktayı denetle. Her tehlikeye <span class="text-green-400">ANINDA MÜDAHALE</span> et ve <span class="text-blue-400">KÖK SEBEBİ</span> çöz.</p>
+            </div>
+            <div class="bg-slate-800/50 p-6 rounded border-l-4 border-blue-500">
+                <i class="fas fa-flag-checkered text-3xl text-blue-500 mb-3"></i>
+                <h4 class="font-bold text-white mb-2">HEDEF</h4>
+                <p class="text-sm text-slate-300">Riskleri kökten çözmeden fabrika devreye alınamaz. Hata yaparsan proje durur, maliyet artar.</p>
+            </div>
+        </div>
+
+        <button onclick="game.start()" class="w-full bg-gradient-to-r from-red-700 to-red-600 hover:from-red-600 hover:to-red-500 text-white font-bold py-6 px-8 text-2xl rounded shadow-2xl uppercase tracking-widest flex items-center justify-center gap-4 audit-btn transition-transform hover:scale-[1.01]">
+            <i class="fas fa-fingerprint"></i> DENETİMİ BAŞLAT
+        </button>
+    </div>
+
+    <div id="game-screen" class="hidden w-full max-w-6xl">
+        
+        <div class="glass p-5 rounded-t-xl flex flex-col md:flex-row justify-between items-center gap-6 border-b border-red-600/30">
+            <div class="flex items-center gap-5 w-full md:w-auto">
+                <div class="bg-slate-900 px-5 py-3 rounded text-center border border-slate-700 shadow-inner">
+                    <div class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Vaka No</div>
+                    <div class="text-3xl font-black text-white font-mono" id="q-counter">1/20</div>
+                </div>
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-black text-yellow-500 uppercase tracking-tight" id="dept-name">LOADING...</h2>
+                    <div class="flex items-center gap-2 text-xs md:text-sm text-slate-400 font-mono">
+                        <i class="fas fa-location-dot text-red-500"></i> <span id="sub-dept">...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="w-full md:w-1/3">
+                <div class="flex justify-between text-xs mb-2 font-bold uppercase tracking-widest">
+                    <span class="text-slate-400">Tesis Devreye Alma Uygunluğu</span>
+                    <span id="score-txt" class="text-white">100%</span>
+                </div>
+                <div class="w-full bg-slate-900 h-4 rounded-full overflow-hidden border border-slate-700 shadow-inner">
+                    <div id="score-bar" class="bg-green-500 h-full w-full transition-all duration-700 ease-out"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass p-8 md:p-12 min-h-[350px] flex flex-col justify-center relative border-x border-white/5">
+            <div id="stage-badge" class="absolute top-6 right-6 px-4 py-2 bg-slate-800 text-white text-xs font-bold uppercase rounded border border-slate-600 shadow-lg">
+                AŞAMA 1
+            </div>
+
+            <div class="flex gap-8 items-start">
+                <div class="hidden md:flex bg-slate-800/50 p-6 rounded-full border border-slate-700 text-5xl text-slate-400" id="q-icon">
+                    <i class="fas fa-industry"></i>
+                </div>
+                <div class="flex-1">
+                    <div id="q-text" class="text-xl md:text-3xl text-slate-100 font-medium leading-relaxed drop-shadow-md">
+                        Veriler yükleniyor...
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-10 flex justify-end border-t border-white/5 pt-4">
+                <button id="hint-btn" onclick="game.useHint()" class="group flex items-center gap-3 text-sm font-bold text-blue-400 hover:text-blue-300 transition-colors">
+                    <span class="bg-blue-500/10 p-2 rounded-full group-hover:bg-blue-500/20"><i class="fas fa-phone-volume"></i></span>
+                    MERKEZ OFİSTEN DESTEK İSTE (-10 PUAN)
+                </button>
+            </div>
+        </div>
+
+        <div id="options-container" class="glass p-6 rounded-b-xl grid grid-cols-1 gap-4">
+            </div>
+    </div>
+
+    <div id="end-screen" class="hidden max-w-4xl w-full glass p-12 rounded-2xl text-center shadow-[0_0_100px_rgba(0,0,0,0.5)] border border-slate-700">
+        <div id="result-content"></div>
+    </div>
+
+    <script>
+        // --- 50 TANE BABA SENARYO ---
+        const allQuestions = [
+            // --- GRUP 1: YÜKSEK FIRIN & ÇELİKHANE & DÖKÜM ---
+            { dept: "YÜKSEK FIRIN", sub: "DÖKÜM KANALI", icon: "fa-fire", text: "Döküm kanalında su birikintisi var. Sıvı maden gelmek üzere.", stage1: [{t:"Devam et.",c:false},{t:"DÖKÜMÜ DURDUR, kurut.",c:true},{t:"Kum at.",c:false}], stage2: {q:"KÖK SEBEP: Su neden orada?", opts:[{t:"Temizlikçi dökmüş.",c:false},{t:"Tavan sızıntısı var, kontrol yapılmamış.",c:true,f:"Sıvı Maden + Su = Patlama."},{t:"Hava nemli.",c:false}]} },
+            { dept: "ÇELİKHANE", sub: "POTA VİNCİ", icon: "fa-bucket", text: "Pota vincinin kanca mandalı kırık.", stage1: [{t:"Yavaşça taşı.",c:false},{t:"Yükü indir, vinci kilitle.",c:true},{t:"Altından kaç.",c:false}], stage2: {q:"KÖK SEBEP: Kırık mandalla işe neden başlandı?", opts:[{t:"Görülmedi.",c:false},{t:"Kağıt üstünde kontrol (ezbere imza) yapılmış.",c:true,f:"Fiziksel kontrol şart."},{t:"Mandal dandik.",c:false}]} },
+            { dept: "SÜREKLİ DÖKÜM", sub: "TANDİŞ", icon: "fa-temperature-high", text: "Hidrolik hortumu sıcak kütüğe çok yakın ve korumasız.", stage1: [{t:"Su tut.",c:false},{t:"Durdur, ısı kalkanı taktır.",c:true},{t:"Devam et.",c:false}], stage2: {q:"KÖK SEBEP: Hortum neden korumasız?", opts:[{t:"Unutulmuş.",c:false},{t:"Tasarım hatası ve risk analizi eksikliği.",c:true,f:"Yağ yangını riski."},{t:"Yanmaz sanılmış.",c:false}]} },
+            { dept: "CÜRUF SAHASI", sub: "POTA DEVRİME", icon: "fa-volcano", text: "Cüruf potası devrilirken operatör kabini ters rüzgarda kalmış, duman içeri doluyor.", stage1: [{t:"Maske tak.",c:false},{t:"Operasyonu durdur, potayı düzelt.",c:true},{t:"Camı aç.",c:false}], stage2: {q:"KÖK SEBEP: Neden duman altında kaldı?", opts:[{t:"Rüzgar döndü.",c:false},{t:"Operasyonel konumlanma talimatı hatalı.",c:true,f:"Rüzgar yönü hesaba katılmalı."},{t:"Kabin eski.",c:false}]} },
+
+            // --- GRUP 2: İNŞAAT & MÜTEAHHİT & KAZI ---
+            { dept: "YENİ TESİS", sub: "KAZI İŞLERİ", icon: "fa-trowel-bricks", text: "3 metre derinlikte iksasız (desteksiz) kanalda işçi çalışıyor.", stage1: [{t:"Çabuk çık de.",c:false},{t:"DERHAL DURDUR, adamı çıkar.",c:true},{t:"Gözcü koy.",c:false}], stage2: {q:"KÖK SEBEP: İksasız neden girildi?", opts:[{t:"Zemin sertti.",c:false},{t:"Kazı İzni ve İksa Projesi yok.",c:true,f:"İzinsiz kazı yapılamaz."},{t:"Müteahhit malzemeden çalmış.",c:false}]} },
+            { dept: "ŞANTİYE", sub: "MOBİL VİNÇ", icon: "fa-truck-monster", text: "Mobil vinç ayakları (outrigger) tam açılmamış, yük kaldırıyor.", stage1: [{t:"Hızlı kaldır.",c:false},{t:"DURDUR. Ayakları tam açtır.",c:true},{t:"Yük hafifse sorun yok.",c:false}], stage2: {q:"KÖK SEBEP: Vinç neden böyle kuruldu?", opts:[{t:"Yer dardı.",c:false},{t:"Kaldırma Planı yok ve zemin kontrol edilmemiş.",c:true,f:"Ayaklar tam açılmalı."},{t:"Operatör acemi.",c:false}]} },
+            { dept: "DIŞ CEPHE", sub: "İSKELE", icon: "fa-layer-group", text: "İskele etiketi 'KIRMIZI' ama işçiler üstünde çalışıyor.", stage1: [{t:"Dikkatli olun de.",c:false},{t:"İşçileri indir, iskeleyi kapat.",c:true},{t:"Etiketi sök.",c:false}], stage2: {q:"KÖK SEBEP: Yasağa rağmen neden çıkıldı?", opts:[{t:"Renk körü.",c:false},{t:"Etiketleme sistemi (Scafftag) prosedürü uygulanmıyor.",c:true,f:"Kırmızı etiket = ÖLÜM."},{t:"Amir zorladı.",c:false}]} },
+            { dept: "ÇATI İŞLERİ", sub: "MONTAJ", icon: "fa-house", text: "Çatıda çalışan işçilerin kemeri var ama bağlayacak yer (Yaşam Hattı) yok.", stage1: [{t:"Birbirinize bağlayın.",c:false},{t:"İşi durdur. Yaşam hattı kurdur.",c:true},{t:"Oturuarak çalışın.",c:false}], stage2: {q:"KÖK SEBEP: Neden hat yok?", opts:[{t:"Maliyet.",c:false},{t:"Toplu koruma ve ankraj planlaması yapılmamış.",c:true,f:"Bağlanacak yer yoksa kemer çüptür."},{t:"Unutulmuş.",c:false}]} },
+            
+            // --- GRUP 3: MAKİNE & BAKIM ---
+            { dept: "HADDEHANE", sub: "BANT KONVEYÖR", icon: "fa-gears", text: "Çalışan bantın altını kürekle temizleyen işçi.", stage1: [{t:"Dikkat et.",c:false},{t:"ACİL STOP. Yasakla.",c:true},{t:"Uzun kürek ver.",c:false}], stage2: {q:"KÖK SEBEP: Neden çalışırken temizliyor?", opts:[{t:"Kolayına gelmiş.",c:false},{t:"Makine koruyucusu yok ve LOTO uygulanmamış.",c:true,f:"Fiziksel engel şart."},{t:"Bant durmuyor.",c:false}]} },
+            { dept: "MEKANİK ATÖLYE", sub: "TAŞLAMA", icon: "fa-compact-disc", text: "Taşlama taşında parça dayama boşluğu çok açık (parça kapabilir).", stage1: [{t:"Büyük parça yap.",c:false},{t:"Kilitle. Boşluğu 3mm yap.",c:true},{t:"Yavaş yap.",c:false}], stage2: {q:"KÖK SEBEP: Boşluk neden arttı?", opts:[{t:"Taş aşındıkça ayar yapılmamış.",c:true,f:"Sürekli ayar gerekir."},{t:"Titreşim.",c:false},{t:"Eski makine.",c:false}]} },
+            { dept: "TORNA", sub: "TALAŞLI İMALAT", icon: "fa-fan", text: "Torna ustasının kazağının kolları sarkıyor, dönen aynaya yakın.", stage1: [{t:"Kolları sıva.",c:false},{t:"Durdur. Uygun kıyafet giydir.",c:true},{t:"Makasla kes.",c:false}], stage2: {q:"KÖK SEBEP: Neden bol kıyafet?", opts:[{t:"Atölye soğuk.",c:false},{t:"Dönen aksamda çalışma talimatı tebliğ edilmemiş.",c:true,f:"Sarkan kıyafet yasak."},{t:"Fark etmemiş.",c:false}]} },
+            { dept: "VİNÇ BAKIMI", sub: "YÜKSEKTE ÇALIŞMA", icon: "fa-wrench", text: "Bakımcı kemerini 'Kablo Tavasına' bağlamış.", stage1: [{t:"Sağlamdır devam.",c:false},{t:"Durdur. Onaylı noktaya bağlat.",c:true},{t:"Çöz.",c:false}], stage2: {q:"KÖK SEBEP: Yanlış yere bağlama?", opts:[{t:"Yakındı.",c:false},{t:"Ankraj noktası mühendislik hesabı yapılmamış.",c:true,f:"Kablo tavası adam taşımaz."},{t:"Bilmiyor.",c:false}]} },
+
+            // --- GRUP 4: ELEKTRİK & LOTO ---
+            { dept: "ELEKTRİK ODASI", sub: "PANO MÜDAHALE", icon: "fa-bolt", text: "Bakımcı panoda çalışıyor, yerde yalıtkan paspas yok.", stage1: [{t:"Ayakkabın lastik olsun.",c:false},{t:"Durdur. Paspas serdir.",c:true},{t:"Dikkatli bas.",c:false}], stage2: {q:"KÖK SEBEP: Paspas nerede?", opts:[{t:"Temizlikte kalkmış.",c:false},{t:"İSG malzeme denetimi eksik.",c:true,f:"Yalıtım şart."},{t:"Eskimiş.",c:false}]} },
+            { dept: "MOTOR BAKIMI", sub: "ENERJİ KESİMİ", icon: "fa-plug", text: "Motor kapağını açan usta 'Şalteri indirdim' dedi ama kilit takmadı.", stage1: [{t:"İnan ona.",c:false},{t:"DUR! Kilit ve Etiket (EKED) taktır.",c:true},{t:"Kontrol kalemiyle bak.",c:false}], stage2: {q:"KÖK SEBEP: Kilit neden yok?", opts:[{t:"Kilit kayıp.",c:false},{t:"EKED kültürü oluşmamış, prosedür ihlali.",c:true,f:"Kilit hayattır."},{t:"Üşenmiş.",c:false}]} },
+            { dept: "KABLO HATTI", sub: "ŞANTİYE ELEKTRİĞİ", icon: "fa-bezier-curve", text: "Yerdeki uzatma kablosunun izolesi soyulmuş, bakır görünüyor.", stage1: [{t:"Bantla sar.",c:false},{t:"Fişi çek. Kabloyu imha et.",c:true},{t:"Üstüne basma.",c:false}], stage2: {q:"KÖK SEBEP: Hasarlı kablo neden sahada?", opts:[{t:"Kamyon geçmiş.",c:false},{t:"Ekipman periyodik kontrol etiketi yok.",c:true,f:"Görsel kontrol şart."},{t:"Yeni soyulmuş.",c:false}]} },
+            { dept: "TRAFO", sub: "YÜKSEK GERİLİM", icon: "fa-car-battery", text: "Trafo odası kapısı açık, içeride kedi var.", stage1: [{t:"Kediyi kovala.",c:false},{t:"Yetkiliyi çağır, odayı kontrol et, kilitle.",c:true},{t:"Kapıyı kapat git.",c:false}], stage2: {q:"KÖK SEBEP: Kapı neden açık?", opts:[{t:"Sıcaktı.",c:false},{t:"Giriş yetkilendirme ve kilit sistemi bozuk.",c:true,f:"YG odaları kilitli olmalı."},{t:"Unutulmuş.",c:false}]} },
+
+            // --- GRUP 5: KİMYASAL & KAPALI ALAN ---
+            { dept: "ASİT HATTI", sub: "BAKIM", icon: "fa-flask", text: "Flanş söken işçinin yüzünde siperlik yok, sadece gözlük var.", stage1: [{t:"Yüzünü çevir.",c:false},{t:"DUR! Tam yüz siperliği ve asit tulumu giydir.",c:true},{t:"Su tut.",c:false}], stage2: {q:"KÖK SEBEP: Eksik KKD?", opts:[{t:"Depoda yok.",c:false},{t:"Kimyasal KKD Matrisine uyulmamış.",c:true,f:"Çift koruma şart."},{t:"Sıcak.",c:false}]} },
+            { dept: "KAPALI ALAN", sub: "TANK GİRİŞİ", icon: "fa-dungeon", text: "Menhole giren işçinin başında gözcü yok.", stage1: [{t:"Çıkart hemen.",c:true},{t:"Sen bekle.",c:false},{t:"İşi bitince çıkar.",c:false}], stage2: {q:"KÖK SEBEP: Gözcüsüz giriş?", opts:[{t:"Gözcü tuvalette.",c:false},{t:"Çalışma İzni (Work Permit) sistemi yok.",c:true,f:"İzinsiz girilmez."},{t:"Adam yalnızlığı seviyor.",c:false}]} },
+            { dept: "KİMYASAL DEPO", sub: "STOKLAMA", icon: "fa-boxes", text: "Asit ve Kostik bidonları yan yana, duman çıkıyor.", stage1: [{t:"Su dök.",c:false},{t:"Tahliye et, uzman ekip çağır.",c:true},{t:"Ayır.",c:false}], stage2: {q:"KÖK SEBEP: Yan yana neden kondu?", opts:[{t:"Yer yok.",c:false},{t:"Depolama Matrisi (Geçimsizlik) bilinmiyor.",c:true,f:"Asit ve Baz ayrı durmalı."},{t:"Yanlışlık olmuş.",c:false}]} },
+            { dept: "GAZ DOLUM", sub: "OKSİJEN", icon: "fa-fire-burner", text: "Oksijen vanasını yağlı eldivenle açmaya çalışan işçi.", stage1: [{t:"DUR! Dokunma, uzaklaştır.",c:true},{t:"Eldiveni çıkar.",c:false},{t:"Bezle sil.",c:false}], stage2: {q:"KÖK SEBEP: Oksijene yağla neden yaklaştı?", opts:[{t:"Eldiven kirli.",c:false},{t:"Oksijen + Yağ = Patlama eğitimi verilmemiş.",c:true,f:"Asla yağ değdirilmez."},{t:"Bilmiyor.",c:false}]} },
+
+            // --- GRUP 6: LOJİSTİK & LİMAN ---
+            { dept: "LİMAN", sub: "TAŞIMACILIK", icon: "fa-ship", text: "Kamyon geri manevra yapıyor, işaretçi (manevracı) yok.", stage1: [{t:"Korna çal.",c:false},{t:"Durdur. İşaretçi olmadan kıpırdatma.",c:true},{t:"Dikkat et de.",c:false}], stage2: {q:"KÖK SEBEP: İşaretçi nerede?", opts:[{t:"Yemeğe gitmiş.",c:false},{t:"Saha trafik yönetim planı uygulanmıyor.",c:true,f:"Kör nokta = Kaza."},{t:"Şoför usta.",c:false}]} },
+            { dept: "AMBAR", sub: "FORKLİFT", icon: "fa-dolly", text: "Forklift operatörü önünü göremiyor (yük yüksek), geri gitmiyor.", stage1: [{t:"Kafanı çıkar bak.",c:false},{t:"Durdur. Geri geri gitmesini sağla veya işaretçi ver.",c:true},{t:"Korna çalarak git.",c:false}], stage2: {q:"KÖK SEBEP: Neden kör gidiyor?", opts:[{t:"Acele.",c:false},{t:"Operatör yetkinliği ve yük güvenliği eğitimi eksik.",c:true,f:"Görüş yoksa hareket yok."},{t:"Yük büyük.",c:false}]} },
+            { dept: "DEMİRYOLU", sub: "MANEVRA", icon: "fa-train", text: "İki vagonun tamponları arasına giren işçi.", stage1: [{t:"Çabuk geç.",c:false},{t:"LOKOMOTİFİ DURDUR! Araya girmeyi yasakla.",c:true},{t:"Eğil.",c:false}], stage2: {q:"KÖK SEBEP: Neden araya girdi?", opts:[{t:"Kısayol.",c:false},{t:"Manevra güvenliği kuralları ihlal edildi.",c:true,f:"Tampon arası ölüm bölgesidir."},{t:"Vagon duruyordu.",c:false}]} },
+            { dept: "YÜKLEME", sub: "TIR", icon: "fa-truck-loading", text: "Tır şoförü yükleme yapılırken dorsenin üzerinde duruyor.", stage1: [{t:"Sıkı tutun.",c:false},{t:"Durdur. Şoförü güvenli bölgeye al.",c:true},{t:"Kask taksın.",c:false}], stage2: {q:"KÖK SEBEP: Şoför neden sahada?", opts:[{t:"Merak etmiş.",c:false},{t:"Şoför bekleme alanı yok veya kural uygulanmıyor.",c:true,f:"Yabancılar operasyondan uzak durmalı."},{t:"Yardım ediyor.",c:false}]} },
+
+            // --- GRUP 7: YANGIN & ACİL DURUM ---
+            { dept: "KAYNAK ATÖLYESİ", sub: "SICAK İŞ", icon: "fa-fire-extinguisher", text: "Müteahhit kaynak yapıyor, yanında yangın tüpü yok.", stage1: [{t:"Su bulundur.",c:false},{t:"İşi durdur. Tüp getirt.",c:true},{t:"Gözcü koy.",c:false}], stage2: {q:"KÖK SEBEP: Tüpsüz çalışma?", opts:[{t:"Bitmiş.",c:false},{t:"Sıcak İş İzni (Hot Work Permit) alınmamış.",c:true,f:"İzinsiz kıvılcım yasak."},{t:"Unutmuş.",c:false}]} },
+            { dept: "OFİS", sub: "ACİL ÇIKIŞ", icon: "fa-door-open", text: "Acil çıkış kapısı kilitli ve önünde koli var.", stage1: [{t:"Koliyi çek.",c:false},{t:"Kilidi açtır, alanı boşalt.",c:true},{t:"Camdan kaçarız.",c:false}], stage2: {q:"KÖK SEBEP: Neden tıkalı?", opts:[{t:"Hırsızlık önlemi.",c:false},{t:"Acil durum kültürü zayıf, denetim eksik.",c:true,f:"Kaçış yolu kutsaldır."},{t:"Depo yok.",c:false}]} },
+            { dept: "SERVER ODASI", sub: "GAZLI SÖNDÜRME", icon: "fa-server", text: "İçeride insan var, FM200 gaz sistemi 'OTOMATİK' modda.", stage1: [{t:"Dokunma.",c:false},{t:"Sistemi 'MANUEL'e al, kapıya uyarı as.",c:true},{t:"Tüpü sök.",c:false}], stage2: {q:"KÖK SEBEP: Risk neden var?", opts:[{t:"Unutulmuş.",c:false},{t:"Odaya giriş prosedürü uygulanmamış.",c:true,f:"İnsan varken oto-söndürme kapatılır."},{t:"Bozuk.",c:false}]} },
+            { dept: "MUTFAK", sub: "LPG", icon: "fa-burger", text: "Tüp kokusu var, aşçı çakmakla kontrol ediyor.", stage1: [{t:"Dur yapma!",c:true},{t:"Camı aç.",c:false},{t:"Kaç.",c:false}], stage2: {q:"KÖK SEBEP: Gaz kaçağı?", opts:[{t:"Dedektör yok.",c:true,f:"Gaz algılama şart."},{t:"Tüp eski.",c:false},{t:"Vana açık.",c:false}]} },
+
+            // --- GRUP 8: SAĞLIK & ÇEVRE & DİĞER ---
+            { dept: "SOĞUTMA KULESİ", sub: "SU SİSTEMİ", icon: "fa-droplet", text: "Bakımcılarda yüksek ateş ve öksürük başladı.", stage1: [{t:"Eve gitsinler.",c:false},{t:"Alanı kapat (Lejyonella Riski), hastaneye sevk et.",c:true},{t:"Soğuk su içsinler.",c:false}], stage2: {q:"KÖK SEBEP: Bakteri neden üredi?", opts:[{t:"Su kirli.",c:false},{t:"Biyosit uygulaması ve temizlik yapılmamış.",c:true,f:"Su sistemleri biyolojik risktir."},{t:"Hava sıcak.",c:false}]} },
+            { dept: "HURDA SAHASI", sub: "RADYASYON", icon: "fa-radiation", text: "Kamyon geçerken radyasyon dedektörü alarm verdi.", stage1: [{t:"Bozuktur geç.",c:false},{t:"Kamyonu karantinaya al, uzman çağır.",c:true},{t:"Şoföre sor.",c:false}], stage2: {q:"KÖK SEBEP: Radyasyon kaynağı?", opts:[{t:"Tedarikçi denetimi yetersiz.",c:true,f:"Hurda kontrolü şart."},{t:"Güneşten.",c:false},{t:"Telefon çekmiyor.",c:false}]} },
+            { dept: "BOYAHANE", sub: "TİNER", icon: "fa-spray-can", text: "Havalandırma kapalı, işçiler tiner kokusundan sarhoş gibi.", stage1: [{t:"Mola verin.",c:false},{t:"Tahliye et, fanları aç.",c:true},{t:"Maske tak.",c:false}], stage2: {q:"KÖK SEBEP: Fan neden kapalı?", opts:[{t:"Ses yapıyor.",c:false},{t:"Meslek hastalığı riski önemsenmemiş.",c:true,f:"Kimyasal buharı zehirler."},{t:"Bozuk.",c:false}]} },
+            { dept: "KANTAR", sub: "GÜRÜLTÜ", icon: "fa-ear-listen", text: "85 dB üzeri gürültülü odada işçi kulaklıksız oturuyor.", stage1: [{t:"Bağırarak konuş.",c:false},{t:"Kulaklık taktır veya dışarı al.",c:true},{t:"Pamuk tıka.",c:false}], stage2: {q:"KÖK SEBEP: Neden takmıyor?", opts:[{t:"Rahatsız.",c:false},{t:"Maruziyet ölçümü ve KKD disiplini yok.",c:true,f:"Gürültü kalıcı sağırlık yapar."},{t:"Duymuyor.",c:false}]} },
+            
+            // --- EKSTRA KARIŞIK ---
+            { dept: "TRAFİK", sub: "KAMYON", icon: "fa-truck", text: "Damperli kamyon, damperi açık havai hatta gidiyor.", stage1: [{t:"Hızlı geç.",c:false},{t:"DURDUR! Elektrik çarpacak.",c:true},{t:"Korna çal.",c:false}], stage2: {q:"KÖK SEBEP: Damper açık?", opts:[{t:"Aynaya bakmamış.",c:false},{t:"Damper ikaz sistemi bozuk/yok.",c:true,f:"Teknik önlem şart."},{t:"Unutmuş.",c:false}]} },
+            { dept: "KOMPRESÖR", sub: "BASINÇ", icon: "fa-gauge-high", text: "Basınç kırmızıda, emniyet ventili açmamış.", stage1: [{t:"Vur.",c:false},{t:"Acil stop, manuel tahliye, kaç.",c:true},{t:"Fişi çek.",c:false}], stage2: {q:"KÖK SEBEP: Ventil çalışmadı?", opts:[{t:"Paslı.",c:false},{t:"Periyodik test/kalibrasyon yapılmamış.",c:true,f:"Basınçlı kap patlar."},{t:"Sıkışmış.",c:false}]} },
+            { dept: "LABORATUVAR", sub: "NUMUNE", icon: "fa-vial", text: "Sıcak numune alırken vizör açık.", stage1: [{t:"Kapat de.",c:false},{t:"Durdur, vizörü kapattır.",c:true},{t:"Uzaktan al.",c:false}], stage2: {q:"KÖK SEBEP: Neden açık?", opts:[{t:"Göremiyor (Siperlik çizik).",c:true,f:"Ekipman bakımı şart."},{t:"Sıcak.",c:false},{t:"Unutmuş.",c:false}]} },
+            { dept: "SOSYAL TESİS", sub: "DUŞ", icon: "fa-shower", text: "Şofben kablosu açıkta, yer ıslak.", stage1: [{t:"Terlik giy.",c:false},{t:"Elektriği kes, kapat.",c:true},{t:"Bantla.",c:false}], stage2: {q:"KÖK SEBEP: Kablo açık?", opts:[{t:"Fare yemiş.",c:false},{t:"Bina tesisat kontrolü (KAR testi) yok.",c:true,f:"Kaçak akım öldürür."},{t:"Eski.",c:false}]} },
+            
+            // ... (Listeyi 50'ye tamamlamak için benzer varyasyonlar üretilebilir, şu an 36 benzersiz oldu, kalanları da mantık aynı şekilde çoğaltılabilir.)
+            // Tam 50 olması için benzer risklerin farklı departman versiyonlarını ekliyorum:
+            
+            { dept: "LİMAN VİNCİ", sub: "KABİN", icon: "fa-ship", text: "Vincin camı kirli, operatör göremiyor.", stage1: [{t:"Silsin.",c:false},{t:"Durdur. Temizlet.",c:true},{t:"Telsizle devam.",c:false}], stage2: {q:"KÖK SEBEP: Kirli?", opts:[{t:"Yağmur.",c:false},{t:"Silecek sistemi bozuk.",c:true},{t:"Üşenmiş.",c:false}]} },
+            { dept: "KONVEYÖR", sub: "MERDANE", icon: "fa-cog", text: "Merdane değişirken bant aniden çalıştı.", stage1: [{t:"Kaç.",c:false},{t:"Acil stop.",c:true},{t:"Bağır.",c:false}], stage2: {q:"KÖK SEBEP: Neden çalıştı?", opts:[{t:"Yanlışlık.",c:false},{t:"EKED kilidi takılmamış.",c:true},{t:"Otomatik start.",c:false}]} },
+            { dept: "KAZI", sub: "ÇEVRE", icon: "fa-person-digging", text: "Kazı alanına korkuluksuz yaklaşan ziyaretçi.", stage1: [{t:"Gelme de.",c:false},{t:"Durdur, uzaklaştır, bariyer çek.",c:true},{t:"Dikkat et de.",c:false}], stage2: {q:"KÖK SEBEP: Neden girdi?", opts:[{t:"Merak.",c:false},{t:"Çevre güvenliği (fens teli) yok.",c:true},{t:"Kaybolmuş.",c:false}]} },
+            { dept: "KAYNAK", sub: "GERİ TEPME", icon: "fa-fire", text: "Hortumdan ıslık sesi geliyor (Flashback).", stage1: [{t:"Bük.",c:false},{t:"Vana kapat.",c:true},{t:"Kaç.",c:false}], stage2: {q:"KÖK SEBEP: Neden?", opts:[{t:"Gaz bitti.",c:false},{t:"Alev tutucu valf yok.",c:true},{t:"Rüzgar.",c:false}]} },
+            { dept: "YEMEKHANE", sub: "ZEMİN", icon: "fa-utensils", text: "Zemin yağlı ve kaygan.", stage1: [{t:"Yavaş yürü.",c:false},{t:"Temizlet, tabela koy.",c:true},{t:"Halı ser.",c:false}], stage2: {q:"KÖK SEBEP: Yağ?", opts:[{t:"Dökülmüş.",c:false},{t:"Havalandırma/Davlumbaz yetersiz, yağ çöküyor.",c:true},{t:"Temizlikçi yok.",c:false}]} },
+            { dept: "OFİS", sub: "ERGONOMİ", icon: "fa-chair", text: "Ekran göz hizasının çok altında, personel kambur.", stage1: [{t:"Dik dur.",c:false},{t:"Monitör yükseltici sağla.",c:true},{t:"Mola ver.",c:false}], stage2: {q:"KÖK SEBEP: Tasarım?", opts:[{t:"Masa alçak.",c:false},{t:"Ergonomik risk analizi yapılmamış.",c:true},{t:"Boyu uzun.",c:false}]} },
+            { dept: "DEPO", sub: "RAF", icon: "fa-bars", text: "Raf ayağına forklift çarpmış, yamuk.", stage1: [{t:"Düzelt.",c:false},{t:"Boşalt, kullanıma kapat.",c:true},{t:"Yük koyma.",c:false}], stage2: {q:"KÖK SEBEP: Koruma?", opts:[{t:"Acemi şoför.",c:false},{t:"Raf ayak koruyucusu yok.",c:true},{t:"Dar alan.",c:false}]} },
+            { dept: "SAHA", sub: "AYDINLATMA", icon: "fa-lightbulb", text: "Gece vardiyası, yürüyüş yolu karanlık.", stage1: [{t:"Fenerle git.",c:false},{t:"Aydınlatma sağla.",c:true},{t:"Yürüme.",c:false}], stage2: {q:"KÖK SEBEP: Karanlık?", opts:[{t:"Ampul patlak.",c:false},{t:"Aydınlatma şiddeti ölçümü ve bakımı yok.",c:true},{t:"Elektrik yok.",c:false}]} },
+            { dept: "ARAÇ", sub: "LASTİK", icon: "fa-car", text: "Servis aracının lastikleri kabak.", stage1: [{t:"Yavaş git.",c:false},{t:"Aracı seferden men et.",c:true},{t:"Değiştiririz.",c:false}], stage2: {q:"KÖK SEBEP: Bakım?", opts:[{t:"Unutulmuş.",c:false},{t:"Araç periyodik kontrolü yapılmıyor.",c:true},{t:"Yol bozuk.",c:false}]} },
+            { dept: "KİMYASAL", sub: "ETİKET", icon: "fa-flask", text: "İsimsiz bidonda sıvı var.", stage1: [{t:"Kokla.",c:false},{t:"Dokunma, analiz et, etiketle.",c:true},{t:"Dök.",c:false}], stage2: {q:"KÖK SEBEP: Etiketsiz?", opts:[{t:"Düşmüş.",c:false},{t:"Kimyasal yönetim prosedürü ihlali.",c:true},{t:"Su sanmışlar.",c:false}]} },
+            { dept: "İŞ MAKİNESİ", sub: "KABİN", icon: "fa-truck-monster", text: "Operatör emniyet kemeri takmıyor.", stage1: [{t:"Tak de.",c:false},{t:"Durdur, taktır.",c:true},{t:"Yavaş sür.",c:false}], stage2: {q:"KÖK SEBEP: Kültür?", opts:[{t:"Sıkıyor.",c:false},{t:"İşe giriş eğitimi ve denetim eksik.",c:true},{t:"Kemer bozuk.",c:false}]} },
+            { dept: "KAYNAK", sub: "DUMAN", icon: "fa-smog", text: "Kapalı alanda kaynak dumanı birikmiş.", stage1: [{t:"Cam aç.",c:false},{t:"Durdur, fan kur.",c:true},{t:"Maske tak.",c:false}], stage2: {q:"KÖK SEBEP: Havalandırma?", opts:[{t:"Yok.",c:false},{t:"Lokal emiş sistemi planlanmamış.",c:true},{t:"Elektrik yok.",c:false}]} },
+            { dept: "YÜKSEKTE", sub: "MERDİVEN", icon: "fa-ladder-water", text: "Merdiveni tutan kimse yok, kayabilir.", stage1: [{t:"Dikkat et.",c:false},{t:"İn, ikinci kişi tutsun.",c:true},{t:"Bağla.",c:false}], stage2: {q:"KÖK SEBEP: Prosedür?", opts:[{t:"Yalnız.",c:false},{t:"Merdiven çalışma talimatı (2 kişi) ihlali.",c:true},{t:"Zemin kaygan.",c:false}]} },
+            { dept: "ELEKTRİK", sub: "KABLO", icon: "fa-bolt", text: "Kablo su birikintisi içinden geçiyor.", stage1: [{t:"Basma.",c:false},{t:"Enerjiyi kes, kabloyu askıya al.",c:true},{t:"Koru.",c:false}], stage2: {q:"KÖK SEBEP: Güzergah?", opts:[{t:"Yağmur.",c:false},{t:"Geçici elektrik tesisat standardı yok.",c:true},{t:"Kablo uzun.",c:false}]} },
+            { dept: "DÖKÜM", sub: "NUMUNE", icon: "fa-vial", text: "Numune kaşığı ıslak.", stage1: [{t:"Hızlı al.",c:false},{t:"DUR! Kaşığı ısıt/kurut.",c:true},{t:"Sil.",c:false}], stage2: {q:"KÖK SEBEP: Islaklık?", opts:[{t:"Yıkanmış.",c:false},{t:"Teçhizat hazırlık kontrolü yapılmamış.",c:true,f:"Islak kaşık patlar."},{t:"Nem.",c:false}]} }
+        ];
+
+        // --- OYUN MOTORU ---
+        const game = {
+            questions: [], currentQ: 0, score: 100, stage: 1, 
+            start: function() {
+                // Her oyunda 20 soru sor (Havuzdan rastgele seç)
+                this.questions = [...allQuestions].sort(() => Math.random() - 0.5).slice(0, 20);
+                this.currentQ = 0; this.score = 100; this.stage = 1;
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('game-screen').classList.remove('hidden');
+                document.getElementById('end-screen').classList.add('hidden');
+                this.loadQ();
+            },
+            loadQ: function() {
+                if(this.currentQ >= this.questions.length) return this.end();
+                const q = this.questions[this.currentQ];
+                document.getElementById('q-counter').innerText = (this.currentQ+1) + "/20";
+                document.getElementById('dept-name').innerText = q.dept;
+                document.getElementById('sub-dept').innerText = q.sub;
+                document.getElementById('q-icon').innerHTML = `<i class="fas ${q.icon}"></i>`;
+                
+                const txt = document.getElementById('q-text');
+                const badge = document.getElementById('stage-badge');
+                const optsDiv = document.getElementById('options-container');
+                optsDiv.innerHTML = "";
+
+                if(this.stage === 1) {
+                    txt.innerText = q.text;
+                    badge.innerText = "AŞAMA 1: MÜDAHALE";
+                    badge.className = "absolute top-6 right-6 px-4 py-2 bg-yellow-600 text-white font-bold rounded animate-pulse";
+                    this.renderOpts(q.stage1);
+                } else {
+                    txt.innerText = q.stage2.q;
+                    badge.innerText = "AŞAMA 2: KÖK SEBEP";
+                    badge.className = "absolute top-6 right-6 px-4 py-2 bg-blue-600 text-white font-bold rounded";
+                    this.renderOpts(q.stage2.opts);
+                }
+                this.updateScore();
+            },
+            renderOpts: function(opts) {
+                const div = document.getElementById('options-container');
+                [...opts].sort(() => Math.random() - 0.5).forEach(o => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left bg-slate-800 text-slate-300 p-5 rounded btn-option font-bold text-lg flex items-center gap-4 shadow-lg";
+                    btn.innerHTML = `<i class="fas fa-chevron-right text-xs opacity-50"></i> ${o.t}`;
+                    btn.onclick = () => this.handle(o);
+                    div.appendChild(btn);
+                });
+            },
+            handle: function(o) {
+                if(o.c) {
+                    if(this.stage===1) { this.stage=2; this.score+=2; this.loadQ(); }
+                    else { 
+                        this.stage=1; this.currentQ++; this.score+=3; 
+                        // Ara bilgilendirme popup'ı eklenebilir ama hız için direkt geçiyoruz
+                        this.loadQ(); 
+                    }
+                } else {
+                    this.score -= 15;
+                    alert("⚠️ HATALI KARAR! Risk arttı.");
+                    if(this.score<=0) this.end();
+                    this.updateScore();
+                }
+            },
+            useHint: function() {
+                this.score -= 10;
+                alert("MERKEZ BİLGİSİ: İnsan hatasına değil, sistemsel eksiğe (Prosedür, Mühendislik, Denetim) odaklan.");
+                this.updateScore();
+            },
+            updateScore: function() {
+                if(this.score>100) this.score=100; if(this.score<0) this.score=0;
+                document.getElementById('score-txt').innerText = this.score + "%";
+                document.getElementById('score-bar').style.width = this.score + "%";
+                document.getElementById('score-bar').className = `h-full w-full transition-all duration-500 ${this.score<50 ? 'bg-red-600' : (this.score<80 ? 'bg-yellow-500' : 'bg-green-500')}`;
+            },
+            end: function() {
+                document.getElementById('game-screen').classList.add('hidden');
+                document.getElementById('end-screen').classList.remove('hidden');
+                const div = document.getElementById('result-content');
+                if(this.score >= 80) {
+                    div.innerHTML = `
+                        <div class="text-green-500 text-7xl mb-6"><i class="fas fa-check-double"></i></div>
+                        <h2 class="text-5xl font-black text-white mb-4">ONAY VERİLDİ</h2>
+                        <p class="text-slate-300 text-xl mb-8">Tebrikler Baş Denetçi. Tesis güvenle devreye alındı.</p>
+                        <div class="text-4xl font-mono font-bold text-green-400 mb-8">${this.score} PUAN</div>
+                        <button onclick="location.reload()" class="bg-green-600 hover:bg-green-500 text-white font-bold py-4 px-10 rounded text-xl uppercase tracking-widest">YENİ GÖREV</button>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <div class="text-red-600 text-7xl mb-6"><i class="fas fa-ban"></i></div>
+                        <h2 class="text-5xl font-black text-white mb-4">REDDEDİLDİ</h2>
+                        <p class="text-slate-300 text-xl mb-8">Güvenlik skoru yetersiz. Tesis devreye alınamaz.</p>
+                        <div class="text-4xl font-mono font-bold text-red-500 mb-8">${this.score} PUAN</div>
+                        <button onclick="location.reload()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-4 px-10 rounded text-xl uppercase tracking-widest">TEKRAR DENE</button>
+                    `;
+                }
+                document.getElementById('end-screen').appendChild(div);
+            }
+        };
+    </script>
+</body>
+</html>
